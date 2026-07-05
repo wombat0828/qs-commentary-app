@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>QS Commentary Phrasebook</title>
+<meta name="theme-color" content="#0B1F33" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icons/icon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
+  rel="stylesheet"
+/>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ========== 上部固定エリア: 検索欄 + He/She切り替え + タブ ========== -->
+  <header class="app-header">
+    <div class="brand-row">
+      <span class="brand-mark">QS</span>
+      <span class="brand-title">Commentary Phrasebook</span>
+      <div class="pronoun-toggle" id="pronoun-toggle" role="group" aria-label="Pronoun mode">
+        <button class="pronoun-btn" data-pronoun="he">He</button>
+        <button class="pronoun-btn" data-pronoun="she">She</button>
+        <button class="pronoun-btn" data-pronoun="neutral">They</button>
+      </div>
+    </div>
+
+    <div class="search-row">
+      <input
+        id="search-input"
+        type="search"
+        inputmode="search"
+        placeholder="Search: carve / レール / needs a score ..."
+        autocomplete="off"
+      />
+      <button id="favorites-toggle" class="icon-toggle" title="Show favorites only" aria-pressed="false">★</button>
+      <div class="more-wrap">
+        <button id="more-btn" class="icon-toggle" title="More" aria-expanded="false">⋯</button>
+        <div id="more-menu" class="more-menu" hidden>
+          <button class="more-menu-item" data-tab="opening">Opening Talk</button>
+          <button class="more-menu-item" data-tab="admin">Add / Edit Phrases</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 検索画面が基本の1画面。Opening TalkとAdd/Editを開いているときだけ「戻る」ボタンを出す -->
+    <button id="back-to-search" class="back-btn" hidden>&larr; Back to Search</button>
+  </header>
+
+  <!-- ========== カテゴリー / サブカテゴリー タブ (Searchタブでのみ表示) ========== -->
+  <nav class="chip-row" id="category-tabs" aria-label="Category"></nav>
+  <nav class="chip-row chip-row-sub" id="subcategory-tabs" aria-label="Subcategory"></nav>
+
+  <!-- ========== メイン: 検索結果カード ========== -->
+  <main id="search-panel" class="panel">
+    <div id="results-grid" class="results-grid"></div>
+    <p id="empty-state" class="empty-state" hidden>No phrases match that search yet.</p>
+  </main>
+
+  <!-- ========== アンカー用オープニングトーク (テンプレート穴埋め) ========== -->
+  <main id="opening-panel" class="panel" hidden>
+    <div id="opening-list" class="opening-list"></div>
+  </main>
+
+  <!-- ========== フレーズ追加・編集 / JSONインポート・エクスポート ========== -->
+  <main id="admin-panel" class="panel" hidden>
+    <section class="admin-section">
+      <h2>Add a new phrase</h2>
+      <form id="phrase-form" class="phrase-form">
+        <label>English
+          <input type="text" id="f-english" required placeholder="He draws a long, committed arc..." />
+        </label>
+        <label>Japanese
+          <input type="text" id="f-japanese" placeholder="オープンフェイスで長く思い切った弧を描く" />
+        </label>
+        <div class="form-row">
+          <label>Category
+            <input type="text" id="f-category" required placeholder="Technical Commentary" list="category-options" />
+          </label>
+          <label>Subcategory
+            <input type="text" id="f-subcategory" required placeholder="Carving" list="subcategory-options" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Type
+            <select id="f-type">
+              <option>Action</option>
+              <option>Quality</option>
+              <option>Effect</option>
+              <option>Situation</option>
+              <option>Analysis</option>
+              <option>Transition</option>
+              <option>Opening</option>
+              <option>Filler</option>
+            </select>
+          </label>
+          <label>Keywords (comma separated)
+            <input type="text" id="f-keywords" placeholder="carve, arc, rail" />
+          </label>
+        </div>
+        <button type="submit" class="primary-btn">Add phrase</button>
+      </form>
+      <datalist id="category-options"></datalist>
+      <datalist id="subcategory-options"></datalist>
+    </section>
+
+    <section class="admin-section">
+      <h2>Your added phrases</h2>
+      <div id="custom-phrase-list" class="custom-phrase-list"></div>
+    </section>
+
+    <section class="admin-section">
+      <h2>JSON import / export</h2>
+      <p class="hint-text">
+        Paste a JSON array of phrase objects (the same shape Claude generates) below, then press Import.
+      </p>
+      <textarea id="json-import" rows="6" placeholder='[{"id":"...", "english":"...", "japanese":"...", ...}]'></textarea>
+      <div class="button-row">
+        <button id="import-btn" class="primary-btn">Import JSON</button>
+        <button id="export-btn" class="secondary-btn">Export my phrases</button>
+      </div>
+      <p id="import-status" class="hint-text"></p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden>Copied</div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
